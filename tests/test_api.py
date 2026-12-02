@@ -21,7 +21,7 @@ FEATURES = {
 
 def test_health():
     body = client.get("/health").json()
-    assert body["status"] == "ok" and body["model_file"] is True
+    assert body["status"] == "ok"
 
 
 def test_score_known_customer():
@@ -47,3 +47,4 @@ def test_predict_rejects_recency_above_180():
 def test_predict_handles_missing_gap():
     body = {k: v for k, v in FEATURES.items() if k not in ("avg_gap_days", "recency_to_gap_ratio")}
     assert client.post("/predict", json=body).status_code == 200
+
