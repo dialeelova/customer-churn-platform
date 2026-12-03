@@ -24,6 +24,7 @@ def pytest_collection_modifyitems(config, items):
     for item in items:
         if item.name.startswith("test_score") and not db:
             item.add_marker(pytest.mark.skip(reason="database not available"))
-        if item.name.startswith("test_predict") and not model_file.exists():
+        if item.name in ("test_predict_returns_probability", "test_predict_handles_missing_gap") and not model_file.exists():
             item.add_marker(pytest.mark.skip(reason="models/churn_logreg.joblib not found"))
+
 
