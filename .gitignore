@@ -229,3 +229,5 @@ data/processed/
 mlruns/
 /models/
 
+mlflow.db
+mlartifacts/

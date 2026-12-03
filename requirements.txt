@@ -20,3 +20,4 @@ uvicorn
 joblib
 pytest
 httpx
+mlflow
