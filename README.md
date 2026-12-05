@@ -1,8 +1,8 @@
 # Customer Churn Platform
 
-End-to-end customer churn prediction on a real retail dataset: a PostgreSQL warehouse, SQL analytics, Jupyter analysis, leakage-safe features, walk-forward model evaluation and customer value forecasting.
+End-to-end customer churn prediction on a real retail dataset: a PostgreSQL warehouse, SQL analytics, Jupyter analysis, leakage-safe features, walk-forward model evaluation, customer value forecasting, a scoring API, a dashboard, automated tests and drift checks.
 
-> **Status:** in progress. Parts 0 to 7 are done and Part 8 (interpretation and business impact) is under way. See the roadmap below.
+> **Status:** Parts 0 to 11 are done. Part 12 (final polish) is next. See the roadmap below.
 
 ## The question
 
@@ -23,6 +23,7 @@ flowchart LR
     C --> D[gold: star schema]
     D --> E[feature table in SQL]
     E --> F[models and notebooks]
+    F --> G[scoring API and dashboard]
 ```
 
 Design decisions are in [docs/warehouse_design.md](docs/warehouse_design.md).
@@ -30,12 +31,16 @@ Design decisions are in [docs/warehouse_design.md](docs/warehouse_design.md).
 ## What is built
 
 - **Warehouse (PostgreSQL):** bronze, silver and gold layers with a star schema, all defined in `sql/`. Duplicate rows and non-product lines are flagged, not deleted.
-- **Data quality:** 25 SQL checks across the three layers, run by a small Python runner. Revenue in gold reconciles exactly to silver.
+- **Data quality:** 25 SQL checks across silver, gold and the feature table, run by a small Python runner. Revenue in gold reconciles exactly to silver.
 - **Analytics in SQL:** cohort retention and RFM segment views.
-- **Features:** 47,933 rows (one per active customer per monthly snapshot, 16 snapshots). Every feature uses only data before the snapshot, and tests recount features and labels independently to catch leakage.
-- **Modeling:** walk-forward evaluation, where each month is scored by a model trained only on snapshots whose outcome was already known.
+- **Features:** 47,933 rows (one per active customer per monthly snapshot, 16 snapshots). Every feature uses only data before the snapshot, and SQL checks recount features and labels independently to catch leakage.
+- **Modeling:** walk-forward evaluation, where each month is scored by a model trained only on snapshots whose outcome was already known. Runs are logged to MLflow.
 - **Survival and customer value:** Kaplan-Meier curves and a BG/NBD + Gamma-Gamma value model.
-- **Notebooks:** data overview, churn definition sensitivity, cohorts and hypothesis test, modeling, survival and value, SHAP interpretation.
+- **Interpretation and business impact:** SHAP explanations and a campaign value estimate, in the notebooks and in [docs/business_impact.md](docs/business_impact.md).
+- **Scoring API (FastAPI):** `/health`, `/score/{customer_id}` and `/predict`. Docker files are included but have not been tested end to end.
+- **Dashboard (Streamlit):** risk overview and customer lookup.
+- **Quality gates:** pytest tests for the model code, the drift calculations and the API, run by GitHub Actions on every push. Tests that need the database or the trained model file are skipped when those are missing. A PSI drift check compares the customers scored now with the training data.
+- **Notebooks:** data overview, churn definition sensitivity, cohorts and hypothesis test, modeling, survival and value, SHAP interpretation, campaign value.
 
 ## Results
 
@@ -46,21 +51,27 @@ Mean over 10 test snapshots (Dec 2010 to Sep 2011). About 53% of test customers 
 | Recency baseline | 0.674 | 0.755 |
 | Logistic regression | 0.779 | 0.835 |
 | XGBoost | 0.767 | 0.813 |
+| XGBoost + snapshot month | 0.772 | 0.836 |
 
 - Logistic regression was the best model. With 16 features the signal is mostly linear.
 - Ranking works: the highest-risk decile churned at 81%, the lowest at 10%.
 - Raw probabilities are not reliable. Calibration depends on the season, so the model is used for ranking, not as an absolute churn rate.
 - The purchase forecast was within 1% of actual (7,731 predicted against 7,753) on a six-month holdout that includes the Oct-Nov peak.
+- The customers scored at the latest snapshot differ from the training data mainly because the customer base is older and the season differs. The risk ranking barely changes when the one feature outside its training range (tenure) is capped. See [docs/drift_notes.md](docs/drift_notes.md).
 
-More detail: [docs/modeling_notes.md](docs/modeling_notes.md) and [docs/data_notes.md](docs/data_notes.md).
+More detail: [docs/modeling_notes.md](docs/modeling_notes.md), [docs/data_notes.md](docs/data_notes.md) and [docs/drift_report.md](docs/drift_report.md).
 
 ## Repository layout
 
 - `sql/schemas`, `sql/transformations`, `sql/marts`, `sql/features`: warehouse, views and feature table
 - `sql/quality`: data quality and leakage checks
-- `src/`: ingestion, quality runner, database helper and models
+- `src/`: ingestion, quality runner, database helper, models, MLflow tracking and drift checks
+- `api/`: FastAPI scoring service
+- `dashboard/`: Streamlit dashboard
+- `tests/`: pytest tests
+- `.github/workflows/`: CI
 - `notebooks/`: analysis notebooks
-- `docs/`: problem statement, churn definition, design and findings
+- `docs/`: problem statement, churn definition, design, findings and drift notes
 
 ## Run it yourself
 
@@ -71,7 +82,19 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Edit `.env` with your PostgreSQL settings, download the dataset and build the warehouse by following [data/README.md](data/README.md).
+Edit `.env` with your PostgreSQL settings, download the dataset and build the warehouse by following [data/README.md](data/README.md). Then:
+
+```powershell
+py -m pytest -q                                  # tests
+py -m src.models.churn_models                    # walk-forward evaluation
+py -W ignore -m src.models.track_experiments     # log the runs to MLflow
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+py -W ignore -m src.models.drift_check           # drift report
+uvicorn api.main:app --reload                    # API docs at http://localhost:8000/docs
+streamlit run dashboard/app.py                   # dashboard
+```
+
+`/predict` needs the model file (`py -m src.models.train_final`), and `/score` and the dashboard need the scores table (`py -m src.models.score`).
 
 ## Roadmap
 
@@ -79,12 +102,11 @@ Edit `.env` with your PostgreSQL settings, download the dataset and build the wa
 |------|-------|--------|
 | 0 to 7 | Setup, scoping, warehouse, ingestion, SQL analytics, EDA, features, modeling | Done |
 | 8 | Interpretation and business impact | Done |
-| 9 | Streamlit dashboard | Planned |
-| 10 | API and Docker | Planned |
-| 11 | Tests, CI and experiment tracking | Planned |
+| 9 | Streamlit dashboard | Done |
+| 10 | API and Docker | Done (Docker files not tested end to end) |
+| 11 | Tests, CI, experiment tracking and drift check | Done |
 | 12 | Final polish | Planned |
 
 ## Limitations
 
-One retailer, about two years of data, and no marketing or support data. The training window contains no December, so the early test months are the hardest. Value estimates cover only customers with at least one repeat purchase.
-
+One retailer, about two years of data, and no marketing or support data. The first walk-forward test months (Dec 2010 and Jan 2011) are scored by models trained only on snapshots from Jun to Oct 2010, which contain no winter data, so they are the hardest. The final model has one December (2010) to learn from. Value estimates cover only customers with at least one repeat purchase. CI does not build the Docker image or test the API against a database.
