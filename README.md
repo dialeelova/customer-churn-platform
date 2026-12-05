@@ -73,7 +73,7 @@ More detail: [docs/modeling_notes.md](docs/modeling_notes.md), [docs/data_notes.
 - `notebooks/`: analysis notebooks
 - `docs/`: problem statement, churn definition, design, findings and drift notes
 
-## Run it yourself
+## Run it 
 
 ```powershell
 py -m venv .venv
