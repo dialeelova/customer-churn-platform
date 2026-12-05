@@ -15,6 +15,7 @@ Which customers are about to stop buying, and which ones should a retention team
 The retailer has no subscriptions, so churn means inactivity. A customer is active if they bought in the last 180 days, and churned if they make no purchase in the following 90 days. The definition and its limits are in [docs/churn_definition.md](docs/churn_definition.md).
 
 ## Architecture
+
 ```mermaid
 flowchart LR
     A[Excel source] --> B[bronze: raw text]
