@@ -111,7 +111,7 @@ def main():
         "",
         to_markdown(table),
         "",
-        "Caveat: the training window has no December, so seasonal shifts in the scoring snapshot are expected. "
+        "Caveat: the training data has only one December (2010), so seasonal shifts in the scoring snapshot are still possible. "
         "A feature is only a concern if its PSI is well above max_month.",
         "",
     ]), encoding="utf-8")

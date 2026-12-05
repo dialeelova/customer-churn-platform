@@ -24,4 +24,4 @@ PSI below 0.1 is stable, 0.1 to 0.25 is a moderate shift, above 0.25 is a major 
 | orders_180d | 0.007 | ok | 0.001 | 0.004 | 2.55 | 2.73 | 0.0 | 0.0 |
 | is_uk | 0.002 | ok | 0.0 | 0.001 | 0.92 | 0.9 | 0.0 | 0.0 |
 
-Caveat: the training window has no December, so seasonal shifts in the scoring snapshot are expected. A feature is only a concern if its PSI is well above max_month.
+Caveat: the training data has only one December (2010), so seasonal shifts in the scoring snapshot are still possible. A feature is only a concern if its PSI is well above max_month.
