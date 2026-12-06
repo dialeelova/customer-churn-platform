@@ -4,7 +4,7 @@ End-to-end customer churn prediction on a real retail dataset: a PostgreSQL ware
 
 > **Status:** Parts 0 to 11 are done. Part 12 (final polish) is next. See the roadmap below.
 
-## The question
+## The question 
 
 Which customers are about to stop buying, and which ones should a retention team contact first?
 
