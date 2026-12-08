@@ -4,7 +4,7 @@
 
 End-to-end customer churn prediction on a real retail dataset: a PostgreSQL warehouse, SQL analytics, Jupyter analysis, leakage-safe features, walk-forward model evaluation, customer value forecasting, a scoring API, a dashboard, automated tests and drift checks.
 
-> **Status:** Parts 0 to 11 are done. Part 12 (final polish) is next. See the roadmap below.
+> **Status:** complete. All parts of the roadmap below are done.
 
 ## The question 
 
@@ -90,7 +90,7 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Edit `.env` with your PostgreSQL settings, download the dataset and build the warehouse by following [data/README.md](data/README.md). Then:
+Edit `.env` with your PostgreSQL settings, download the dataset and build the warehouse with `.\scripts\build_warehouse.ps1`, as described in [data/README.md](data/README.md). Then:
 
 ```powershell
 py -m pytest -q                                  # tests
@@ -113,7 +113,7 @@ streamlit run dashboard/app.py                   # dashboard
 | 9 | Streamlit dashboard | Done |
 | 10 | API and Docker | Done |
 | 11 | Tests, CI, experiment tracking and drift check | Done |
-| 12 | Final polish | Planned |
+| 12 | Final polish | Done |
 
 ## Limitations
 
