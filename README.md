@@ -1,5 +1,7 @@
 # Customer Churn Platform
 
+[![CI](https://github.com/dialeelova/customer-churn-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/dialeelova/customer-churn-platform/actions/workflows/ci.yml)
+
 End-to-end customer churn prediction on a real retail dataset: a PostgreSQL warehouse, SQL analytics, Jupyter analysis, leakage-safe features, walk-forward model evaluation, customer value forecasting, a scoring API, a dashboard, automated tests and drift checks.
 
 > **Status:** Parts 0 to 11 are done. Part 12 (final polish) is next. See the roadmap below.
@@ -37,9 +39,9 @@ Design decisions are in [docs/warehouse_design.md](docs/warehouse_design.md).
 - **Modeling:** walk-forward evaluation, where each month is scored by a model trained only on snapshots whose outcome was already known. Runs are logged to MLflow.
 - **Survival and customer value:** Kaplan-Meier curves and a BG/NBD + Gamma-Gamma value model.
 - **Interpretation and business impact:** SHAP explanations and a campaign value estimate, in the notebooks and in [docs/business_impact.md](docs/business_impact.md).
-- **Scoring API (FastAPI):** `/health`, `/score/{customer_id}` and `/predict`. Docker files are included but have not been tested end to end.
+- **Scoring API (FastAPI):** `/health`, `/score/{customer_id}` and `/predict`. A Docker Compose stack (API plus PostgreSQL) is built and smoke-tested in CI: the API starts and reports a working database connection.
 - **Dashboard (Streamlit):** risk overview and customer lookup.
-- **Quality gates:** pytest tests for the model code, the drift calculations and the API, run by GitHub Actions on every push. Tests that need the database or the trained model file are skipped when those are missing. A PSI drift check compares the customers scored now with the training data.
+- **Quality gates:** pytest tests for the model code, the drift calculations and the API, run by GitHub Actions on every push. Tests that need the database or the trained model file are skipped when those are missing. GitHub Actions also builds the Docker image and starts the compose stack as a smoke test. A PSI drift check compares the customers scored now with the training data.
 - **Notebooks:** data overview, churn definition sensitivity, cohorts and hypothesis test, modeling, survival and value, SHAP interpretation, campaign value.
 
 ## Results
@@ -103,10 +105,10 @@ streamlit run dashboard/app.py                   # dashboard
 | 0 to 7 | Setup, scoping, warehouse, ingestion, SQL analytics, EDA, features, modeling | Done |
 | 8 | Interpretation and business impact | Done |
 | 9 | Streamlit dashboard | Done |
-| 10 | API and Docker | Done (Docker files not tested end to end) |
+| 10 | API and Docker | Done |
 | 11 | Tests, CI, experiment tracking and drift check | Done |
 | 12 | Final polish | Planned |
 
 ## Limitations
 
-One retailer, about two years of data, and no marketing or support data. The first walk-forward test months (Dec 2010 and Jan 2011) are scored by models trained only on snapshots from Jun to Oct 2010, which contain no winter data, so they are the hardest. The final model has one December (2010) to learn from. Value estimates cover only customers with at least one repeat purchase. CI does not build the Docker image or test the API against a database.
+One retailer, about two years of data, and no marketing or support data. The first walk-forward test months (Dec 2010 and Jan 2011) are scored by models trained only on snapshots from Jun to Oct 2010, which contain no winter data, so they are the hardest. The final model has one December (2010) to learn from. Value estimates cover only customers with at least one repeat purchase. CI builds the Docker image and checks that the API starts and reaches PostgreSQL, but it does not test /score or /predict against real data.
