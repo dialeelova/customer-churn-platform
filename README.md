@@ -63,6 +63,12 @@ Mean over 10 test snapshots (Dec 2010 to Sep 2011). About 53% of test customers 
 
 More detail: [docs/modeling_notes.md](docs/modeling_notes.md), [docs/data_notes.md](docs/data_notes.md) and [docs/drift_report.md](docs/drift_report.md).
 
+## Screenshot
+
+![Contact list from the Streamlit dashboard](docs/images/dashboard.jpg)
+
+The Streamlit dashboard lists the active customers by risk rank, with the observed churn rate of each risk decile and the revenue at risk.
+
 ## Repository layout
 
 - `sql/schemas`, `sql/transformations`, `sql/marts`, `sql/features`: warehouse, views and feature table
