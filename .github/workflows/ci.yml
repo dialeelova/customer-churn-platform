@@ -6,8 +6,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -15,3 +15,32 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run tests
         run: python -m pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate the compose file
+        run: docker compose config -q
+      - name: Build and start the stack
+        # models/ is not stored in Git, so create a placeholder for the COPY step
+        run: |
+          mkdir -p models
+          touch models/.keep
+          docker compose up -d --build
+      - name: Wait for the API and check /health
+        run: |
+          for i in $(seq 1 30); do
+            health=$(curl -sf http://localhost:8000/health || true)
+            echo "$health"
+            if echo "$health" | grep -q '"database":"ok"'; then exit 0; fi
+            sleep 2
+          done
+          echo "The API did not report a working database connection"
+          exit 1
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
