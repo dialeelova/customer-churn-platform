@@ -3,8 +3,7 @@
 [![CI](https://github.com/dialeelova/customer-churn-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/dialeelova/customer-churn-platform/actions/workflows/ci.yml)
 
 End-to-end customer churn prediction on a real retail dataset: a PostgreSQL warehouse, SQL analytics, Jupyter analysis, leakage-safe features, walk-forward model evaluation, customer value forecasting, a scoring API, a dashboard, automated tests and drift checks.
-
-> **Status:** complete. All parts of the roadmap below are done.
+ 
 
 ## The question 
 
