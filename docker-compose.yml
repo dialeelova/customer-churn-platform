@@ -1,5 +1,5 @@
 # Local demo stack: PostgreSQL + the churn risk API.
-# NOT TESTED: written on a machine without Docker. Treat it as a starting point.
+# Smoke-tested in CI: GitHub Actions builds the image, starts this stack and calls /health.
 # Before building, create the model file (it is not stored in Git):
 #   py -m src.models.train_final
 # The database starts EMPTY. Load the warehouse into it (see data/README.md)
