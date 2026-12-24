@@ -65,6 +65,8 @@ $feat = psql -t -A -c "SELECT count(*) FROM gold.churn_features"
 Write-Host "feature rows: $feat (expected 47933)"
 
 # 5. Scores, tests, backup
+py -m src.models.train_final
+if ($LASTEXITCODE -ne 0) { throw "FAILED: train_final.py" }
 py -m src.models.score
 if ($LASTEXITCODE -ne 0) { throw "FAILED: score.py" }
 py -m pytest -q 2>&1 | Select-Object -Last 2

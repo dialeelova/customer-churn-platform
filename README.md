@@ -94,6 +94,7 @@ Edit `.env` with your PostgreSQL settings, download the dataset and build the wa
 
 ```powershell
 py -m pytest -q                                  # tests
+py -W ignore scripts/verify_project.py              # check every part against the built warehouse
 py -m src.models.churn_models                    # walk-forward evaluation
 py -W ignore -m src.models.track_experiments     # log the runs to MLflow
 mlflow ui --backend-store-uri sqlite:///mlflow.db
