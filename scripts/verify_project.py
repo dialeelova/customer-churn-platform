@@ -54,7 +54,7 @@ def check(name):
             try:
                 detail, status = fn() or "", "PASS"
             except Exception as exc:
-                detail, status = f"{type(exc).__name__}: {str(exc)[:300]}", "FAIL"
+                detail, status = f"{type(exc).__name__}: {(str(exc)[:100] + " ... " + str(exc)[-300:]) if len(str(exc)) > 420 else str(exc)}", "FAIL"
             seconds = time.time() - start
             RESULTS.append((status, name, detail, seconds))
             print(f"{status}  {name} ({seconds:.0f}s)  {detail}", flush=True)
