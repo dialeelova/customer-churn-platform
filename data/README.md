@@ -28,7 +28,7 @@ It takes about 15 minutes, mostly reading the Excel file, and prints little whil
 4. Builds silver and gold (`sql/transformations`).
 5. Creates the views (`sql/marts`), the feature table and the scoring snapshot (`sql/features`).
 6. Runs the 25 data quality checks and stops if any of them FAIL.
-7. Scores the active customers (`src.models.score`) and runs the tests.
+7. Trains the final model (`src.models.train_final`), scores the active customers (`src.models.score`) and runs the tests.
 8. Saves a backup to `%USERPROFILE%\backups\<database>.dump`.
 
 ## What a good run looks like
@@ -52,4 +52,4 @@ pg_restore -d churn_dw "$HOME\backups\churn_dw.dump"
 
 ## After the build
 
-The model file used by `/predict` is created separately with `py -m src.models.train_final`. API tests that need it are skipped when it is missing. The script reads your `.env` values into the current terminal only, so open a new terminal after you change the password.
+The model file used by `/predict` (`models/churn_logreg.joblib`) is created by the script. The script reads your `.env` values into the current terminal only, so open a new terminal after you change the password.
