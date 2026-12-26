@@ -86,7 +86,7 @@ The Streamlit dashboard lists the active customers by risk rank, with the observ
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements.txt   # or requirements-lock.txt for the exact versions tested on Windows with Python 3.13
 copy .env.example .env
 ```
 
