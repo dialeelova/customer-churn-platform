@@ -5,7 +5,7 @@
 End-to-end customer churn prediction on a real retail dataset: a PostgreSQL warehouse, SQL analytics, Jupyter analysis, leakage-safe features, walk-forward model evaluation, customer value forecasting, a scoring API, a dashboard, automated tests and drift checks.
  
 
-## In plain words
+## About
 
 This project looks at the past sales of an online gift shop and flags the customers who are most likely to stop buying in the next 3 months, so a team knows who to contact first. Among the 10% of customers it flags as highest risk, about 84 in 100 really did stop buying. A simple rule based on who has not bought lately gets about 76 in 100. It is a learning and portfolio project built on public data, not a ready-made business tool.
 
@@ -108,17 +108,6 @@ streamlit run dashboard/app.py                   # dashboard
 ```
 
 `/predict` needs the model file (`py -m src.models.train_final`), and `/score` and the dashboard need the scores table (`py -m src.models.score`).
-
-## Roadmap
-
-| Part | Topic | Status |
-|------|-------|--------|
-| 0 to 7 | Setup, scoping, warehouse, ingestion, SQL analytics, EDA, features, modeling | Done |
-| 8 | Interpretation and business impact | Done |
-| 9 | Streamlit dashboard | Done |
-| 10 | API and Docker | Done |
-| 11 | Tests, CI, experiment tracking and drift check | Done |
-| 12 | Final polish | Done |
 
 ## Limitations
 
