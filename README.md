@@ -5,6 +5,10 @@
 End-to-end customer churn prediction on a real retail dataset: a PostgreSQL warehouse, SQL analytics, Jupyter analysis, leakage-safe features, walk-forward model evaluation, customer value forecasting, a scoring API, a dashboard, automated tests and drift checks.
  
 
+## In plain words
+
+This project looks at the past sales of an online gift shop and flags the customers who are most likely to stop buying in the next 3 months, so a team knows who to contact first. Among the 10% of customers it flags as highest risk, about 84 in 100 really did stop buying. A simple rule based on who has not bought lately gets about 76 in 100. It is a learning and portfolio project built on public data, not a ready-made business tool.
+
 ## The question 
 
 Which customers are about to stop buying, and which ones should a retention team contact first?
@@ -118,4 +122,4 @@ streamlit run dashboard/app.py                   # dashboard
 
 ## Limitations
 
-One retailer, about two years of data, and no marketing or support data. The first walk-forward test months (Dec 2010 and Jan 2011) are scored by models trained only on snapshots from Jun to Oct 2010, which contain no winter data, so they are the hardest. The final model has one December (2010) to learn from. Value estimates cover only customers with at least one repeat purchase. CI builds the Docker image and checks that the API starts and reaches PostgreSQL, but it does not test /score or /predict against real data.
+One retailer, about two years of data, and no marketing or support data. The first walk-forward test months (Dec 2010 and Jan 2011) are scored by models trained only on snapshots from Jun to Oct 2010, which contain no winter data, so they are the hardest. The final model has one December (2010) to learn from. Value estimates cover only customers with at least one repeat purchase. The setup script is written for Windows PowerShell. CI builds the Docker image and checks that the API starts and reaches PostgreSQL, but it does not test /score or /predict against real data.
